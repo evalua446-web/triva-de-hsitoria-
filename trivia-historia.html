@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PANEL DE COMBATE — Trivia de Historia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#161512; --paper:#f3ede0; --paper-dim:#e7dfcc;
+    --red:#d62828; --gold:#f4a900; --panel-blue:#2a4d69; --success:#3d8361;
+    --line: rgba(22,21,18,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{ margin:0; padding:0; min-height:100vh; background:var(--paper); color:var(--ink); font-family:'Space Grotesk', sans-serif; overflow-x:hidden; }
+  body{ background-image: radial-gradient(circle, rgba(22,21,18,0.10) 1.1px, transparent 1.2px); background-size: 14px 14px; display:flex; align-items:center; justify-content:center; padding: 24px 14px; }
+  .stage{ width:100%; max-width:640px; }
+  .ad-slot{ width:100%; min-height: 90px; background: repeating-linear-gradient(45deg, rgba(22,21,18,0.06), rgba(22,21,18,0.06) 10px, transparent 10px, transparent 20px); border: 2px dashed var(--line); border-radius: 6px; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color: var(--ink); opacity:0.55; margin-bottom: 14px; }
+  .masthead{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; padding: 0 4px; }
+  .masthead .kicker{ font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--panel-blue); }
+  h1.title{ font-family:'Anton', sans-serif; font-size: clamp(28px, 7vw, 42px); margin:2px 0 18px 0; color:var(--ink); text-transform:uppercase; line-height:0.95; -webkit-text-stroke: 1.5px var(--ink); }
+  h1.title span{ color:var(--red); -webkit-text-stroke: 1.5px var(--ink); }
+  .panel{ position:relative; background: var(--paper); border: 4px solid var(--ink); border-radius: 4px; box-shadow: 8px 8px 0 var(--ink); padding: 26px 24px 24px; min-height: 420px; display:flex; flex-direction:column; }
+  .panel-tag{ position:absolute; top:-14px; left:22px; background:var(--ink); color:var(--paper); font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:700; letter-spacing:0.08em; padding:4px 10px; }
+  .score-tag{ position:absolute; top:-14px; right:22px; background:var(--gold); color:var(--ink); font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:700; padding:4px 10px; border:2px solid var(--ink); }
+  .bubble{ position:relative; background:#fff; border:3px solid var(--ink); border-radius: 14px; padding: 22px 20px; margin: 18px 0 26px; font-size: 19px; font-weight:500; line-height:1.45; }
+  .bubble:after{ content:""; position:absolute; bottom:-16px; left:36px; width:0;height:0; border-left:12px solid transparent; border-right:12px solid transparent; border-top:16px solid var(--ink); }
+  .bubble:before{ content:""; position:absolute; bottom:-11px; left:39px; width:0;height:0; border-left:9px solid transparent; border-right:9px solid transparent; border-top:12px solid #fff; z-index:1; }
+  .vs-row{ display:grid; grid-template-columns:1fr auto 1fr; gap: 10px; align-items:center; margin-top:auto; }
+  .choice{ font-family:'Anton', sans-serif; font-size: 26px; letter-spacing:0.03em; padding: 20px 10px; border: 4px solid var(--ink); border-radius: 6px; background: var(--paper-dim); cursor:pointer; text-align:center; transition: transform 0.08s ease; user-select:none; }
+  .choice:hover{ transform: translateY(-2px); }
+  .choice:active{ transform: translateY(1px); }
+  .choice.true{ color: var(--panel-blue); }
+  .choice.false{ color: var(--red); }
+  .choice:disabled{ cursor:default; opacity:0.55; transform:none; }
+  .vs-mark{ font-family:'Anton', sans-serif; font-size:16px; color: var(--ink); opacity:0.5; }
+  .burst{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; }
+  .burst.show{ animation: burstIn 0.55s ease forwards; }
+  .burst-star{ font-family:'Anton', sans-serif; font-size: 42px; padding: 18px 30px; transform: rotate(-6deg) scale(0.4); border:5px solid var(--ink); text-transform:uppercase; background: var(--gold); color: var(--ink); }
+  .burst.wrong .burst-star{ background: var(--red); color:#fff; }
+  .burst.right .burst-star{ background: var(--success); color:#fff; }
+  @keyframes burstIn{ 0%{ opacity:0; transform:scale(0.6); } 35%{ opacity:1; } 50%{ transform: scale(1.05) rotate(-6deg); } 100%{ opacity:1; transform: scale(1) rotate(-6deg); } }
+  .shake{ animation: shakeIt 0.35s ease; }
+  @keyframes shakeIt{ 0%,100%{ transform: translate(0,0); } 20%{ transform: translate(-6px,2px); } 40%{ transform: translate(6px,-2px); } 60%{ transform: translate(-4px,1px); } 80%{ transform: translate(4px,-1px); } }
+  .fact{ margin-top:16px; font-family:'JetBrains Mono', monospace; font-size:13px; line-height:1.5; background: var(--panel-blue); color:#fff; padding: 12px 14px; border-radius:4px; display:none; }
+  .fact.show{ display:block; }
+  .fact b{ color: var(--gold); }
+  .next-btn{ margin-top:14px; align-self:flex-end; font-family:'JetBrains Mono', monospace; font-weight:700; font-size:13px; letter-spacing:0.05em; text-transform:uppercase; background:var(--ink); color:var(--paper); border:none; padding:10px 18px; border-radius:4px; cursor:pointer; display:none; }
+  .next-btn.show{ display:inline-block; }
+  .next-btn:hover{ background:#333; }
+  .meter-wrap{ margin-bottom: 14px; }
+  .meter-label{ font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color: var(--ink); opacity:0.65; margin-bottom:5px; }
+  .meter-bar{ height:10px; background:var(--paper-dim); border:2px solid var(--ink); border-radius:6px; overflow:hidden; }
+  .meter-fill{ height:100%; width:0%; background: linear-gradient(90deg, var(--gold), var(--red)); transition: width 0.35s ease; }
+  .result{ display:none; flex-direction:column; align-items:center; text-align:center; justify-content:center; gap:10px; flex-grow:1; }
+  .result.show{ display:flex; }
+  .result .rank{ font-family:'Anton', sans-serif; font-size: clamp(26px, 6vw, 38px); color: var(--red); -webkit-text-stroke: 1px var(--ink); text-transform:uppercase; margin: 4px 0; }
+  .result .big-score{ font-family:'JetBrains Mono', monospace; font-size:52px; font-weight:700; color: var(--ink); }
+  .result p{ max-width: 400px; font-size:15px; line-height:1.5; color: var(--ink); }
+  .restart-btn{ margin-top:10px; font-family:'Anton', sans-serif; font-size:18px; letter-spacing:0.03em; background: var(--gold); border: 4px solid var(--ink); padding: 12px 26px; border-radius:6px; cursor:pointer; box-shadow: 5px 5px 0 var(--ink); }
+  .restart-btn:hover{ transform: translate(-1px,-1px); box-shadow: 6px 6px 0 var(--ink); }
+  .restart-btn:active{ transform: translate(1px,1px); box-shadow: 3px 3px 0 var(--ink); }
+  footer{ text-align:center; margin-top:14px; font-family:'JetBrains Mono', monospace; font-size:11px; color: var(--ink); opacity:0.5; }
+  .nav-links{ text-align:center; margin-top:10px; font-family:'JetBrains Mono', monospace; font-size:11px; }
+  .nav-links a{ color: var(--panel-blue); text-decoration:none; margin:0 6px; }
+  .nav-links a:hover{ text-decoration:underline; }
+  @media (max-width:420px){ .choice{ font-size:20px; padding:16px 6px; } .bubble{ font-size:17px; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="ad-slot">Espacio de anuncio (728x90 o responsive)</div>
+  <div class="masthead"><span class="kicker">Edición especial · Panel de Combate</span></div>
+  <h1 class="title">TRIVIA <span>DE HISTORIA</span></h1>
+  <div class="meter-wrap">
+    <div class="meter-label" id="meterLabel">Racha: 0</div>
+    <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+  </div>
+  <div class="panel" id="panel">
+    <div class="panel-tag" id="panelTag">PANEL 1/20</div>
+    <div class="score-tag" id="scoreTag">PUNTOS: 0</div>
+    <div class="quiz-area" id="quizArea">
+      <div class="bubble" id="questionText">Cargando pregunta...</div>
+      <div class="vs-row">
+        <button class="choice true" id="btnTrue">VERDADERO</button>
+        <span class="vs-mark">VS</span>
+        <button class="choice false" id="btnFalse">FALSO</button>
+      </div>
+      <div class="fact" id="factBox"></div>
+      <button class="next-btn" id="nextBtn">Siguiente panel →</button>
+    </div>
+    <div class="result" id="resultArea">
+      <div class="meter-label">Resultado final</div>
+      <div class="big-score" id="finalScore">0/20</div>
+      <div class="rank" id="finalRank">RANGO</div>
+      <p id="finalMsg"></p>
+      <button class="restart-btn" id="restartBtn">JUGAR DE NUEVO</button>
+    </div>
+    <div class="burst" id="burst"><div class="burst-star" id="burstStar"></div></div>
+  </div>
+  <div class="ad-slot" style="margin-top:14px;">Espacio de anuncio (300x250 o responsive)</div>
+  <div class="nav-links">
+    <a href="trivia-cultura-pop-original.html">Cultura Pop</a> ·
+    <a href="trivia-cine.html">Cine</a> ·
+    <a href="trivia-deportes.html">Deportes</a> ·
+    <a href="trivia-tecnologia.html">Tecnología</a>
+  </div>
+  <footer>20 preguntas · verdadero o falso · contenido 100% original</footer>
+</div>
+
+<script>
+// Preguntas de historia mundial, contenido factual original.
+const questions = [
+  { q: "La Segunda Guerra Mundial terminó en 1945.", a: true,
+    fact: "Finalizó en Europa en mayo y en el Pacífico en septiembre de 1945." },
+  { q: "La Revolución Francesa comenzó en 1789.", a: true,
+    fact: "La toma de la Bastilla, el 14 de julio de 1789, marcó su inicio simbólico." },
+  { q: "El Imperio Romano de Occidente cayó en el siglo XV.", a: false,
+    fact: "Cayó en el año 476 d.C., en el siglo V." },
+  { q: "Cristóbal Colón llegó a América en 1592.", a: false,
+    fact: "Su primer viaje llegó a América en 1492, un siglo antes." },
+  { q: "La Gran Muralla China se construyó en un solo periodo de gobierno.", a: false,
+    fact: "Se construyó y amplió a lo largo de varias dinastías durante siglos." },
+  { q: "El Muro de Berlín cayó en 1989.", a: true,
+    fact: "Su caída el 9 de noviembre de 1989 marcó el fin de la Guerra Fría en Europa." },
+  { q: "Egipto construyó las pirámides de Giza durante la Edad Media.", a: false,
+    fact: "Las pirámides de Giza se construyeron hace más de 4,500 años, en el Antiguo Egipto." },
+  { q: "La Independencia de Estados Unidos se declaró en 1776.", a: true,
+    fact: "La Declaración de Independencia se firmó el 4 de julio de 1776." },
+  { q: "El Imperio Inca tuvo su centro en la actual Argentina.", a: false,
+    fact: "El Imperio Inca tuvo su centro en la región andina, con capital en Cuzco, actual Perú." },
+  { q: "La Peste Negra redujo drásticamente la población de Europa en el siglo XIV.", a: true,
+    fact: "Se estima que eliminó entre un tercio y la mitad de la población europea." },
+  { q: "La primera vuelta al mundo la completó la expedición de Magallanes-Elcano.", a: true,
+    fact: "La expedición zarpó en 1519 y completó la vuelta al mundo en 1522, tras la muerte de Magallanes en el camino." },
+  { q: "El Imperio Otomano existió durante más de 600 años.", a: true,
+    fact: "Existió desde finales del siglo XIII hasta 1922." },
+  { q: "La Revolución Industrial comenzó primero en Alemania.", a: false,
+    fact: "Comenzó primero en Gran Bretaña, a finales del siglo XVIII." },
+  { q: "Napoleón Bonaparte fue derrotado definitivamente en la batalla de Waterloo.", a: true,
+    fact: "Esa derrota en 1815 puso fin a su gobierno de los Cien Días." },
+  { q: "La Guerra Fría fue un conflicto armado directo entre Estados Unidos y la URSS.", a: false,
+    fact: "Fue principalmente un conflicto ideológico y de tensión, sin guerra directa entre ambas potencias." },
+  { q: "Las mujeres obtuvieron el derecho al voto en la mayoría de países occidentales antes del siglo XX.", a: false,
+    fact: "La mayoría de países occidentales otorgaron el sufragio femenino durante el siglo XX." },
+  { q: "El Renacimiento se originó en Italia.", a: true,
+    fact: "Comenzó en ciudades italianas como Florencia durante los siglos XIV y XV." },
+  { q: "La Torre Eiffel se construyó para celebrar una guerra ganada por Francia.", a: false,
+    fact: "Se construyó para la Exposición Universal de 1889, no por motivos bélicos." },
+  { q: "Marco Polo viajó a China y describió sus experiencias en un libro famoso.", a: true,
+    fact: "Su obra 'Los viajes de Marco Polo' influyó en el conocimiento europeo sobre Asia." },
+  { q: "La Guerra de los Cien Años duró exactamente cien años.", a: false,
+    fact: "En realidad duró 116 años, entre 1337 y 1453." }
+];
+
+let current = 0, score = 0, streak = 0, answered = false;
+const questionText = document.getElementById('questionText');
+const btnTrue = document.getElementById('btnTrue');
+const btnFalse = document.getElementById('btnFalse');
+const factBox = document.getElementById('factBox');
+const nextBtn = document.getElementById('nextBtn');
+const panelTag = document.getElementById('panelTag');
+const scoreTag = document.getElementById('scoreTag');
+const meterFill = document.getElementById('meterFill');
+const meterLabel = document.getElementById('meterLabel');
+const burst = document.getElementById('burst');
+const burstStar = document.getElementById('burstStar');
+const panel = document.getElementById('panel');
+const quizArea = document.getElementById('quizArea');
+const resultArea = document.getElementById('resultArea');
+
+function loadQuestion(){
+  answered = false;
+  const item = questions[current];
+  questionText.textContent = item.q;
+  panelTag.textContent = `PANEL ${current+1}/${questions.length}`;
+  factBox.classList.remove('show'); factBox.textContent = '';
+  nextBtn.classList.remove('show');
+  btnTrue.disabled = false; btnFalse.disabled = false;
+}
+function updateMeter(){
+  meterLabel.textContent = `Racha: ${streak}`;
+  meterFill.style.width = Math.min(streak * 20, 100) + '%';
+}
+function showBurst(correct){
+  burst.className = 'burst show ' + (correct ? 'right' : 'wrong');
+  burstStar.textContent = correct ? '¡CORRECTO!' : '¡FALSO!';
+  panel.classList.add('shake');
+  setTimeout(()=>{ burst.className = 'burst'; panel.classList.remove('shake'); }, 650);
+}
+function answer(choice){
+  if (answered) return;
+  answered = true; btnTrue.disabled = true; btnFalse.disabled = true;
+  const item = questions[current];
+  const correct = (choice === item.a);
+  if (correct){ score++; streak++; } else { streak = 0; }
+  scoreTag.textContent = `PUNTOS: ${score}`;
+  updateMeter(); showBurst(correct);
+  factBox.innerHTML = (correct ? '<b>¡Bien!</b> ' : '<b>Dato:</b> ') + item.fact;
+  factBox.classList.add('show'); nextBtn.classList.add('show');
+}
+function nextQuestion(){
+  current++;
+  if (current >= questions.length){ showResult(); } else { loadQuestion(); }
+}
+function getRank(finalScore){
+  if (finalScore <= 5) return { rank: "APRENDIZ DE LA HISTORIA", msg: "Vas empezando a conocer el pasado. ¡Sigue explorando y vuelve a intentarlo!" };
+  if (finalScore <= 10) return { rank: "CURIOSO HISTÓRICO", msg: "Conoces lo básico de los grandes eventos del pasado." };
+  if (finalScore <= 15) return { rank: "HISTORIADOR CERTIFICADO", msg: "¡Muy buen nivel! Tu conocimiento histórico es sólido." };
+  return { rank: "LEYENDA DE LOS SIGLOS", msg: "Nivel máximo. Dominas la historia mundial." };
+}
+function showResult(){
+  quizArea.style.display = 'none';
+  resultArea.classList.add('show');
+  document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+  const r = getRank(score);
+  document.getElementById('finalRank').textContent = r.rank;
+  document.getElementById('finalMsg').textContent = r.msg;
+}
+function restart(){
+  current = 0; score = 0; streak = 0;
+  scoreTag.textContent = 'PUNTOS: 0'; updateMeter();
+  quizArea.style.display = 'flex'; quizArea.style.flexDirection = 'column';
+  resultArea.classList.remove('show'); loadQuestion();
+}
+btnTrue.addEventListener('click', ()=>answer(true));
+btnFalse.addEventListener('click', ()=>answer(false));
+nextBtn.addEventListener('click', nextQuestion);
+document.getElementById('restartBtn').addEventListener('click', restart);
+loadQuestion(); updateMeter();
+</script>
+</body>
+</html>
